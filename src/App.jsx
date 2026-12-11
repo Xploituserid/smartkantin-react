@@ -6,79 +6,62 @@ import './App.css';
 
 const MENU_ITEMS = [
   {
-    id: 'menu-1',
+    id: 'pecel-ayam',
     name: 'Pecel Ayam',
-    category: 'Paket Nasi',
-    price: 18000,
-    description: 'Ayam goreng gurih disajikan dengan nasi hangat, sambal terasi, dan lalapan segar.'
+    price: 20000,
+    image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400&q=80',
+    description: 'Nasi hangat dengan ayam goreng bumbu kuning, sambal terasi khas kantin, dan lalapan segar.'
   },
   {
-    id: 'menu-2',
+    id: 'ayam-geprek',
     name: 'Ayam Geprek',
-    category: 'Paket Pedas',
-    price: 16000,
-    description: 'Ayam crispy geprek dengan sambal bawang pedas level 1–3 dan nasi putih.'
+    price: 18000,
+    image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&q=80',
+    description: 'Ayam krispi digeprek dengan sambal bawang pedas dan nasi putih pulen.'
   },
   {
-    id: 'menu-3',
+    id: 'pecel-lele',
     name: 'Pecel Lele',
-    category: 'Paket Nasi',
-    price: 15000,
-    description: 'Dua ekor lele goreng renyah lengkap dengan sambal tomat dan lalapan.'
+    price: 16000,
+    image: 'https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400&q=80',
+    description: 'Lele goreng renyah disajikan bersama nasi putih, sambal tomat, dan lalapan.'
   }
 ];
 
 export default function App() {
-  const [selectedCategory, setSelectedCategory] = useState('Semua');
-  const [orders, setOrders] = useState([]);
+  const [selectedMenuId, setSelectedMenuId] = useState('pecel-ayam');
+  const [selectedPayment, setSelectedPayment] = useState('QRIS');
 
-  const filteredMenus = selectedCategory === 'Semua'
-    ? MENU_ITEMS
-    : MENU_ITEMS.filter((menu) => menu.category === selectedCategory);
+  const activeMenu = MENU_ITEMS.find((item) => item.id === selectedMenuId) || MENU_ITEMS[0];
 
-  const handleAddToOrder = (menuItem) => {
-    setOrders((prevOrders) => [...prevOrders, menuItem]);
+  const handleConfirmOrder = () => {
+    alert(
+      `Pesanan Dikonfirmasi!\nMenu: ${activeMenu.name}\nTotal: Rp. ${activeMenu.price.toLocaleString('id-ID')}\nMetode: ${selectedPayment}`
+    );
   };
-
-  const handleClearOrder = () => {
-    setOrders([]);
-  };
-
-  const totalPrice = orders.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div className="app-container">
-      <Navbar appTitle="SmartKantin" totalItems={orders.length} />
+    <div className="phone-frame">
+      <Navbar
+        appTitle="SMART KANTIN"
+        menus={MENU_ITEMS}
+        selectedMenuId={selectedMenuId}
+        onSelectMenu={setSelectedMenuId}
+      />
 
-      <main className="main-content">
-        <div className="filter-bar">
-          {['Semua', 'Paket Nasi', 'Paket Pedas'].map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={selectedCategory === category ? 'filter-btn active' : 'filter-btn'}
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <section className="menu-list">
-          {filteredMenus.map((menu) => (
-            <MenuCard
-              key={menu.id}
-              item={menu}
-              onAddToOrder={handleAddToOrder}
-            />
-          ))}
-        </section>
+      <main className="screen-body">
+        <MenuCard
+          item={activeMenu}
+          selectedPayment={selectedPayment}
+          onSelectPayment={setSelectedPayment}
+        />
       </main>
 
       <OrderSummaryBar
-        orders={orders}
-        totalPrice={totalPrice}
-        onClearOrder={handleClearOrder}
+        menuName={activeMenu.name}
+        totalPrice={activeMenu.price}
+        selectedPayment={selectedPayment}
+        onConfirm={handleConfirmOrder}
       />
     </div>
   );
